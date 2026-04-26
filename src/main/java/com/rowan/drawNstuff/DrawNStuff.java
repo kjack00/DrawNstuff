@@ -73,9 +73,7 @@ public class DrawNStuff {
 
     // Add the example block item to the building blocks tab
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if(event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS){
-            event.accept(ModBlocks.MARKER_BLOCK);
-
+        if(event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES){
             for (DyeColor color : DyeColor.values()){
                 ItemStack itemStack = new ItemStack((ItemLike) ModItems.MARKER);
                 setMarkerColor(itemStack, color.getTextColor());

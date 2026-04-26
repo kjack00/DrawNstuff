@@ -79,9 +79,8 @@ public static final MapCodec<MarkerBlock> CODEC = simpleCodec(MarkerBlock::new);
         assert markerBlockEntity != null;
         int ranTick = markerBlockEntity.getDecay();
         if(!markerBlockEntity.checkColor()){
-            System.out.println(ranTick);
             if(ranTick >= 5){
-                this.asBlock().destroy(level, pos, state);
+                level.destroyBlock(pos, false);
                 //level.setBlock(pos, Blocks.RED_CONCRETE.defaultBlockState(),3); debug
             }else{
                 markerBlockEntity.addDecay(1);

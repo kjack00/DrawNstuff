@@ -48,7 +48,7 @@ public class MarkerItem extends Item {
     private static void placeLogic(Level level, BlockPos pos, Direction face, UseOnContext context){
         BlockPos placePos = pos.relative(face);
         BlockState blockState = null;
-        if(level.getBlockState(placePos).getBlock()   == Blocks.AIR){
+        if(level.getBlockState(placePos).getBlock() == Blocks.AIR || level.getBlockState(placePos).getBlock() == Blocks.CAVE_AIR){
             if(face != Direction.UP && face != Direction.DOWN) {
                  blockState = ModBlocks.MARKER_BLOCK.get().defaultBlockState().setValue(ButtonBlock.FACING, face);
             }else if(face == Direction.DOWN){
