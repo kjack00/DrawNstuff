@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer1": "fishybusiness:item/markeroverlay",
-    "layer0": "fishybusiness:item/markerunderlay"
-  }
-}

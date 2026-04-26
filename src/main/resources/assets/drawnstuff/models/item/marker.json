@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer1": "drawnstuff:item/markeroverlay",
+    "layer0": "drawnstuff:item/markerunderlay"
+  }
+}
