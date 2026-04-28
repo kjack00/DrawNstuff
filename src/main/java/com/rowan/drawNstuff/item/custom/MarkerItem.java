@@ -6,6 +6,9 @@ import com.rowan.drawNstuff.components.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -132,6 +135,9 @@ public class MarkerItem extends Item {
             //System.out.println(x + "," + z);
 
 
+        } else if (block.equals(Blocks.WATER_CAULDRON)) {
+            level.playSound(null, context.getClickedPos(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS);
+            setMarkerColor(context.getItemInHand(), 0xFFFFFFFF);
         } else{
             placeLogic(level,  context.getClickedPos(), context.getClickedFace(), context);
         }

@@ -1,31 +1,47 @@
 package com.rowan.drawNstuff.block.custom.entity.renderer;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.rowan.drawNstuff.block.custom.entity.MarkerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class MarkerBER implements BlockEntityRenderer<MarkerBlockEntity> {
 
-    public MarkerBER(BlockEntityRendererProvider.Context context) {
-    }
+
+    private static final Map<BlockPos, DynamicTexture> TEXTURE_MAP = new HashMap<>();
+    private static final Map<BlockPos, ResourceLocation> LOCATION_MAP = new HashMap<>();
 
     float scale = 1.0f;
     float yOffset = 0.0001f;
 
+    public MarkerBER(BlockEntityRendererProvider.Context context) {
+    }
+
+
+
     @Override
     public void render(@NotNull MarkerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        ResourceLocation texture = blockEntity.getTextureLocation();
+
+        if (blockEntity.isRemoved()) {return;}
+        
+        ResourceLocation texture = getOrUpdateTexture(blockEntity);
         VertexConsumer builder = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
         if(blockEntity.getBlockState().getValue(FaceAttachedHorizontalDirectionalBlock.FACE) == AttachFace.FLOOR) {
             yOffset = 0.0001f;
@@ -61,6 +77,42 @@ public class MarkerBER implements BlockEntityRenderer<MarkerBlockEntity> {
 
 
     }
+
+    private ResourceLocation getOrUpdateTexture(MarkerBlockEntity be) {
+        BlockPos pos = be.getBlockPos();
+        if (be.isRemoved()) {
+            TEXTURE_MAP.remove(pos);
+            LOCATION_MAP.remove(pos);
+            return null;
+        }
+
+        if (!TEXTURE_MAP.containsKey(pos)) {
+            NativeImage img = new NativeImage(16, 16, true);
+            DynamicTexture dyn = new DynamicTexture(img);
+            ResourceLocation loc = Minecraft.getInstance().getTextureManager().register(
+                    "marker_tex_" + pos.toShortString().replace(", ", "_").replace(" ", ""), dyn);
+            TEXTURE_MAP.put(pos, dyn);
+            LOCATION_MAP.put(pos, loc);
+        }
+        DynamicTexture dynTex = TEXTURE_MAP.get(pos);
+        int[] pixels = be.getColors();
+        NativeImage img = dynTex.getPixels();
+        boolean changed = false;
+
+        for (int i = 0; i < pixels.length; i++) {
+            if (img.getPixelRGBA(i % 16, i / 16) != pixels[i]) {
+                img.setPixelRGBA(i % 16, i / 16, pixels[i]);
+                changed = true;
+            }
+        }
+
+        if (changed) dynTex.upload();
+        return LOCATION_MAP.get(pos);
+    }
+
+
+
+
 
     private static void drawVertex(VertexConsumer builder, PoseStack poseStack, float x, float y, float z, float u, float v, int packedLight, float red, float green, float blue, float alpha){
         builder.addVertex(poseStack.last().pose(), x, y,z)
